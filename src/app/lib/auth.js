@@ -1,3 +1,4 @@
+import "server-only"; // this file holds secrets: importing it from a client component breaks the build
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
