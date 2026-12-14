@@ -1,3 +1,9 @@
+import Banner from "@/app/components/home/Banner";
+
 export default function HomePage() {
-  return <div className="page-container section-spacing">Home</div>;
+  return (
+    <>
+      <Banner />
+    </>
+  );
 }
