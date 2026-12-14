@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/app/components/SafeImage";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import toast from "react-hot-toast";

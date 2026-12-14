@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/app/components/SafeImage";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, MapPin } from "lucide-react";
