@@ -1,4 +1,5 @@
 import { Fredoka, Plus_Jakarta_Sans } from "next/font/google";
+import Providers from "./components/Providers";
 import "./globals.css";
 
 // Headings: friendly rounded font. Body: clean and readable.
@@ -29,7 +30,9 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${displayFont.variable} ${bodyFont.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
