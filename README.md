@@ -6,8 +6,8 @@ This is the **Next.js client** (it also hosts authentication with Better Auth).
 
 - **Live site:** `https://<your-client>.vercel.app` _(add after deploying)_
 - **Live API:** `https://<your-server>.vercel.app` _(add after deploying)_
-- **Client repo:** `https://github.com/<you>/pizzahub-client`
-- **Server repo:** `https://github.com/<you>/pizzahub-server`
+- **Client repo:** https://github.com/faysaldevx/pizzahub-client
+- **Server repo:** https://github.com/faysaldevx/pizzahub-server
 
 ## Key features
 
@@ -31,7 +31,7 @@ This is the **Next.js client** (it also hosts authentication with Better Auth).
 **Vendor**
 - Overview with stats + charts, add / edit / delete menu items with multiple images, availability switch
 - Customer orders with Accept / Reject (only once, only while pending)
-- Subscription page: Free vs Premium, **Stripe Checkout**, cancel at period end
+- Subscription page: Free vs Premium ($30 / month), **Stripe Checkout**, cancel at period end, and a **Check payment** button if a paid plan still shows Free
 
 **Admin**
 - Overview with platform stats, revenue chart and breakdowns
@@ -118,7 +118,13 @@ On the Sign Up page, choose **Vendor** (and type your business name) **before** 
 
 ## Stripe test payment
 
-Vendor → Subscription → **Upgrade to Premium** → Stripe Checkout. Use the test card **4242 4242 4242 4242**, any future date, any CVC. Premium is activated by the server's verified Stripe **webhook**, never by the success page. The success page only shows the status (and waits a few seconds for the webhook).
+Vendor → Subscription → **Upgrade to Premium** → Stripe Checkout. Use the test card **4242 4242 4242 4242**, any future date, any CVC.
+
+Premium is activated **only by the server after Stripe confirms the payment**, never by the browser:
+- the verified Stripe **webhook** (`checkout.session.completed`), or
+- the success page, which asks the server to look the session up in Stripe (`GET /payment/session/:id`). This covers a late or missing webhook.
+
+Both paths use the same idempotent code, so one payment is never recorded twice. If a paid vendor still shows Free, **Subscription → Check payment** re-checks their Stripe payments.
 
 ## Challenge implementation notes
 
@@ -148,6 +154,12 @@ The Browse Menu page keeps every filter in the URL (`/menu?search=pizza&category
 - because the check happens on the server, **reloading a private page keeps you there**
 
 Every role check is repeated on the Express server. Hiding links is never the only protection.
+
+## Other notes
+
+- **Images:** item photos are uploaded to ImgBB through `/api/upload` (the API key stays on the server). If a photo can't load, `SafeImage` shows a 🍕 placeholder instead of broken alt text.
+- **Add Menu Item** clears the form after a successful submit.
+- Missing required env variables stop the app with a clear error instead of silently using `localhost`.
 
 ## Deploy on Vercel
 
