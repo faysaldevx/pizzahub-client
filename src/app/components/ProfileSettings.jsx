@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
@@ -19,20 +19,27 @@ import { Textarea } from "@/components/ui/textarea";
 
 // Shared by /profile and every dashboard "Profile Settings" page
 export default function ProfileSettings() {
+  const { data: me, loading, error, reload } = useFetch("/me");
+
+  if (loading) return <LoadingSpinner label="Loading your profile…" />;
+  if (error) return <ErrorNotice error={error} onRetry={reload} />;
+
+  // The form starts with the loaded profile values
+  return <ProfileForm me={me} />;
+}
+
+function ProfileForm({ me }) {
   const router = useRouter();
   const { refetch } = useSession();
-  const { data: me, loading, error, reload } = useFetch("/me");
-  const [form, setForm] = useState(null);
-  const [images, setImages] = useState([]);
+  const [form, setForm] = useState({
+    name: me.name || "",
+    businessName: me.businessName || "",
+    phone: me.phone || "",
+    address: me.address || "",
+  });
+  const [images, setImages] = useState(me.image ? [me.image] : []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  // Fill the form once the profile is loaded
-  useEffect(() => {
-    if (!me) return;
-    setForm({ name: me.name || "", businessName: me.businessName || "", phone: me.phone || "", address: me.address || "" });
-    setImages(me.image ? [me.image] : []);
-  }, [me]);
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
 
@@ -57,9 +64,6 @@ export default function ProfileSettings() {
       setSaving(false);
     }
   };
-
-  if (loading || (!form && !error)) return <LoadingSpinner label="Loading your profile…" />;
-  if (error) return <ErrorNotice error={error} onRetry={reload} />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

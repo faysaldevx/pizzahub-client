@@ -42,9 +42,8 @@ export default function MenuBrowser() {
 
   const [searchText, setSearchText] = useState(search);
   const [locations, setLocations] = useState([]);
-  const [result, setResult] = useState({ items: [], total: 0, totalPages: 1 });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Results remember which query they belong to, so "loading" = "no result for this query yet"
+  const [result, setResult] = useState({ query: null, items: [], total: 0, totalPages: 1, error: "" });
 
   // Update one or more query params (and go back to page 1 when filters change)
   const updateParams = (changes, resetPage = true) => {
@@ -70,24 +69,26 @@ export default function MenuBrowser() {
     apiRequest("/locations", { auth: false }).then(setLocations).catch(() => setLocations([]));
   }, []);
 
+  // Build the API query from the URL filters
+  const apiParams = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
+  if (search) apiParams.set("search", search);
+  if (category) apiParams.set("category", category);
+  if (location) apiParams.set("location", location);
+  const query = apiParams.toString();
+
   // Load items whenever the URL filters change
   useEffect(() => {
-    const params = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
-    if (search) params.set("search", search);
-    if (category) params.set("category", category);
-    if (location) params.set("location", location);
-
     let ignore = false;
-    setLoading(true);
-    setError("");
-    apiRequest(`/menu-items?${params.toString()}`, { auth: false })
-      .then((data) => !ignore && setResult(data))
-      .catch((err) => !ignore && setError(err.message))
-      .finally(() => !ignore && setLoading(false));
+    apiRequest(`/menu-items?${query}`, { auth: false })
+      .then((data) => !ignore && setResult({ ...data, query, error: "" }))
+      .catch((err) => !ignore && setResult({ query, items: [], total: 0, totalPages: 1, error: err.message }));
     return () => {
       ignore = true;
     };
-  }, [search, category, location, sort, page]);
+  }, [query]);
+
+  const loading = result.query !== query;
+  const error = loading ? "" : result.error;
 
   const hasFilters = search || category || location || sort !== "newest";
   const clearFilters = () => {

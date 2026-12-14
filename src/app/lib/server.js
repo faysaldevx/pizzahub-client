@@ -35,6 +35,8 @@ export const apiRequest = async (path, { method = "GET", body, auth = true, toke
     if (res.status === 403 && data?.blocked && typeof window !== "undefined") {
       clearTokenCache();
       await authClient.signOut().catch(() => {});
+      // A full page load on purpose: it clears all client state after signing out
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/signin?blocked=1";
     }
 
