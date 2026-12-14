@@ -51,3 +51,7 @@ export const dashboardPathFor = (role) => {
 // Format a number as a price
 export const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value) || 0);
+
+// Shown on the Subscription page. Must match the monthly price created in the Stripe dashboard.
+export const PREMIUM_PRICE_LABEL = "$9.99";
+export const FREE_ITEM_LIMIT = 3;
