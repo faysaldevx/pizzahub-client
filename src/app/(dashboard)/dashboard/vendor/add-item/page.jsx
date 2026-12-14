@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -12,6 +13,9 @@ import { Button } from "@/components/ui/button";
 
 export default function AddMenuItemPage() {
   const router = useRouter();
+  // Next.js keeps this page's state when you navigate away and come back,
+  // so a new key after each successful submit gives an empty form next time.
+  const [formKey, setFormKey] = useState(0);
   const { data: stats } = useFetch("/vendor/stats");
   const limitReached = stats && stats.plan !== "premium" && stats.activeItems >= stats.itemLimit;
 
@@ -19,6 +23,7 @@ export default function AddMenuItemPage() {
     try {
       const data = await apiRequest("/vendor/menu-items", { method: "POST", body: values });
       toast.success(data.message);
+      setFormKey((key) => key + 1);
       router.push("/dashboard/vendor/menu-items");
     } catch (err) {
       toast.error(err.message);
@@ -44,7 +49,7 @@ export default function AddMenuItemPage() {
       )}
 
       <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
-        <MenuItemForm onSubmit={handleCreate} submitText="Submit for Approval" />
+        <MenuItemForm key={formKey} onSubmit={handleCreate} submitText="Submit for Approval" />
       </div>
     </div>
   );
