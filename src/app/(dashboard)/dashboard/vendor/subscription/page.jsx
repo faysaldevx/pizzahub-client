@@ -3,7 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
-import { Check, Crown, Loader2, X } from "lucide-react";
+import { Check, Crown, Loader2, RefreshCw, X } from "lucide-react";
 import { apiRequest } from "@/app/lib/server";
 import useFetch from "@/app/lib/useFetch";
 import { FREE_ITEM_LIMIT, PREMIUM_PRICE_LABEL } from "@/app/lib/constants";
@@ -47,6 +47,7 @@ const PLANS = [
 export default function SubscriptionPage() {
   const { data: me, loading, error, reload } = useFetch("/me");
   const [redirecting, setRedirecting] = useState(false);
+  const [checking, setChecking] = useState(false);
 
   const handleUpgrade = async () => {
     setRedirecting(true);
@@ -57,6 +58,20 @@ export default function SubscriptionPage() {
     } catch (err) {
       toast.error(err.message);
       setRedirecting(false);
+    }
+  };
+
+  // Paid but still Free? Ask the server to confirm the payment with Stripe.
+  const handleCheckPayment = async () => {
+    setChecking(true);
+    try {
+      const data = await apiRequest("/vendor/subscription/sync", { method: "POST" });
+      data.plan === "premium" ? toast.success(data.message) : toast(data.message);
+      reload();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -169,6 +184,16 @@ export default function SubscriptionPage() {
           );
         })}
       </div>
+
+      {!isPremium && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+          <span>Already paid but still on Free?</span>
+          <Button variant="outline" size="sm" onClick={handleCheckPayment} disabled={checking}>
+            {checking ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+            {checking ? "Checking with Stripe…" : "Check payment"}
+          </Button>
+        </div>
+      )}
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
         Payments are processed securely by Stripe. Your plan is activated automatically once Stripe confirms the payment.
