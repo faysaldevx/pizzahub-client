@@ -50,8 +50,8 @@ export default function VendorOrdersPage() {
     <div>
       <PageHeader title="Customer Orders" description="Accept or reject new orders. Each order can only be answered once." />
 
-      <Tabs value={filter} onValueChange={setFilter} className="mb-5">
-        <TabsList className="flex-wrap">
+      <Tabs value={filter} onValueChange={setFilter} className="mb-5 overflow-x-auto pb-1">
+        <TabsList>
           {FILTERS.map((f) => (
             <TabsTrigger key={f} value={f} className="capitalize">
               {f} {f !== "all" && <span className="ml-1 text-xs opacity-70">({count(f)})</span>}
