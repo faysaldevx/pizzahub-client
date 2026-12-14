@@ -3,6 +3,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import { MongoClient, ObjectId } from "mongodb";
+import { validatePassword } from "./validators";
 
 // Same database as the Express server (it reads the users that Better Auth writes)
 const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017");
@@ -12,14 +13,6 @@ const BASE_URL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
 // Only these roles can be chosen at sign up. Admins are created with a server script.
 const PUBLIC_ROLES = ["vendor", "customer"];
-
-// Password rule (same rule is checked in the sign up form)
-export const validatePassword = (password = "") => {
-  if (password.length < 6) return "Password must be at least 6 characters";
-  if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter";
-  if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter";
-  return null;
-};
 
 export const auth = betterAuth({
   baseURL: BASE_URL,
