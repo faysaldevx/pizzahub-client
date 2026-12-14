@@ -1,6 +1,6 @@
 "use client";
 
-// Rendered in the browser so the year is always the real current year
+// Rendered at request time (inside <Suspense> in the Footer) so the year is always current
 export default function CurrentYear() {
-  return <span suppressHydrationWarning>{new Date().getFullYear()}</span>;
+  return <span>{new Date().getFullYear()}</span>;
 }

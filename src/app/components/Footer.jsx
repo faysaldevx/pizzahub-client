@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import Logo from "./Logo";
+import { Suspense } from "react";
 import CurrentYear from "./CurrentYear";
 
 const navLinks = [
@@ -100,7 +101,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <p className="page-container py-5 text-center text-xs text-[#9c8c7f]">
-          © <CurrentYear /> PizzaHub. All rights reserved. Made with 🍕 and ❤️
+          © <Suspense fallback={null}><CurrentYear /></Suspense> PizzaHub. All rights reserved. Made with 🍕 and ❤️
         </p>
       </div>
     </footer>
