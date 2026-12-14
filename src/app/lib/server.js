@@ -1,4 +1,5 @@
 import { getTokenFromClient, clearTokenCache } from "./getTokenFromClient";
+import { authClient } from "./auth-client";
 
 export const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
 
@@ -29,6 +30,14 @@ export const apiRequest = async (path, { method = "GET", body, auth = true, toke
 
   if (!res.ok) {
     if (res.status === 401) clearTokenCache();
+
+    // Blocked by an admin: sign out and show the "account blocked" message on Sign In
+    if (res.status === 403 && data?.blocked && typeof window !== "undefined") {
+      clearTokenCache();
+      await authClient.signOut().catch(() => {});
+      window.location.href = "/signin?blocked=1";
+    }
+
     const error = new Error(data?.message || `Request failed (${res.status})`);
     error.status = res.status;
     error.data = data;
