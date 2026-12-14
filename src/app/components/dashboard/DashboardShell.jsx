@@ -27,6 +27,7 @@ import LoadingSpinner from "../LoadingSpinner";
 import { getInitials } from "../Navbar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -55,8 +56,8 @@ const LINKS = {
   ],
 };
 
-function SidebarContent({ user, pathname, onNavigate, onLogout }) {
-  const links = LINKS[user.role] || LINKS.customer;
+function SidebarContent({ user, role, pathname, onNavigate, onLogout }) {
+  const links = LINKS[role] || LINKS.customer;
   // The overview link is only active on its exact path; others also match sub-pages
   const isActive = (href) =>
     href.split("/").length === 3 ? pathname === href : pathname === href || pathname.startsWith(href + "/");
@@ -67,6 +68,7 @@ function SidebarContent({ user, pathname, onNavigate, onLogout }) {
         <Logo />
       </div>
 
+      {user ? (
       <div className="flex items-center gap-3 border-b p-5">
         <Avatar className="size-11">
           <AvatarImage src={user.image || undefined} alt={user.name} />
@@ -82,6 +84,15 @@ function SidebarContent({ user, pathname, onNavigate, onLogout }) {
           </span>
         </div>
       </div>
+      ) : (
+        <div className="flex items-center gap-3 border-b p-5">
+          <Skeleton className="size-11 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+      )}
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
         {links.map(({ href, label, icon: Icon }) => (
@@ -148,17 +159,21 @@ export default function DashboardShell({ children }) {
     router.refresh();
   };
 
-  if (isPending || !session) {
-    return <LoadingSpinner fullScreen label="Loading your dashboard…" />;
+  // Session is definitely missing -> we are redirecting to Sign In
+  if (!isPending && !session) {
+    return <LoadingSpinner fullScreen label="Redirecting to sign in…" />;
   }
 
-  const user = session.user;
+  // While the session loads we still render the page (proxy.js already checked the session
+  // on the server, so a reload never flashes the Sign In page). The role comes from the URL.
+  const user = session?.user;
+  const role = user?.role || pathname.split("/")[2];
 
   return (
     <div className="flex min-h-screen w-full bg-muted/40">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r bg-sidebar lg:block">
-        <SidebarContent user={user} pathname={pathname} onLogout={handleLogout} />
+        <SidebarContent user={user} role={role} pathname={pathname} onLogout={handleLogout} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -175,6 +190,7 @@ export default function DashboardShell({ children }) {
               <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
               <SidebarContent
                 user={user}
+                role={role}
                 pathname={pathname}
                 onNavigate={() => setMobileOpen(false)}
                 onLogout={handleLogout}
