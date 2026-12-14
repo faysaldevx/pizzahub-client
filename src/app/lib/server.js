@@ -1,7 +1,7 @@
 import { getTokenFromClient, clearTokenCache } from "./getTokenFromClient";
 import { authClient } from "./auth-client";
 
-export const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
+export const SERVER_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "").replace(/\/+$/, "");
 
 // One small helper for every call to the Express API.
 // - adds "Authorization: Bearer <token>" when auth is true
@@ -13,6 +13,8 @@ export const apiRequest = async (path, { method = "GET", body, auth = true, toke
     const jwt = token || (await getTokenFromClient());
     if (jwt) headers.Authorization = `Bearer ${jwt}`;
   }
+
+  if (!SERVER_URL) throw new Error("NEXT_PUBLIC_SERVER_URL is not set");
 
   const res = await fetch(`${SERVER_URL}${path}`, {
     method,

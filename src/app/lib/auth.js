@@ -7,10 +7,12 @@ import { MongoClient, ObjectId } from "mongodb";
 import { validatePassword } from "./validators";
 
 // Same database as the Express server (it reads the users that Better Auth writes)
-const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017");
+if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is missing in .env.local");
+const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db(process.env.DB_NAME || "pizzahub");
 
-const BASE_URL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
+if (!process.env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL is missing in .env.local");
+const BASE_URL = process.env.BETTER_AUTH_URL.replace(/\/+$/, "");
 
 // Only these roles can be chosen at sign up. Admins are created with a server script.
 const PUBLIC_ROLES = ["vendor", "customer"];
