@@ -9,6 +9,7 @@ import { authClient, useSession } from "@/app/lib/auth-client";
 import { clearTokenCache } from "@/app/lib/getTokenFromClient";
 import { dashboardPathFor } from "@/app/lib/constants";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -77,6 +78,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {isPending ? (
             <Skeleton className="size-10 rounded-full" />
           ) : user ? (

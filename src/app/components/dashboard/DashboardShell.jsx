@@ -23,6 +23,7 @@ import {
 import { authClient, useSession } from "@/app/lib/auth-client";
 import { clearTokenCache } from "@/app/lib/getTokenFromClient";
 import Logo from "../Logo";
+import ThemeToggle from "../ThemeToggle";
 import LoadingSpinner from "../LoadingSpinner";
 import { getInitials } from "../Navbar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,8 +65,9 @@ function SidebarContent({ user, role, pathname, onNavigate, onLogout }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center border-b px-5">
+      <div className="flex h-16 items-center justify-between border-b px-5">
         <Logo />
+        <ThemeToggle />
       </div>
 
       {user ? (
@@ -180,6 +182,8 @@ export default function DashboardShell({ children }) {
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur lg:hidden">
           <Logo />
+          <div className="flex items-center gap-1">
+          <ThemeToggle />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" aria-label="Open dashboard menu">
@@ -197,6 +201,7 @@ export default function DashboardShell({ children }) {
               />
             </SheetContent>
           </Sheet>
+          </div>
         </header>
 
         <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">{children}</main>

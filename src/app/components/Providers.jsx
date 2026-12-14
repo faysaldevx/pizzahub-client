@@ -1,11 +1,12 @@
 "use client";
 
+import { ThemeProvider } from "next-themes";
 import { Toaster } from "react-hot-toast";
 
-// App-wide client providers (toasts for now)
+// App-wide client providers: dark/light theme + toast notifications
 export default function Providers({ children }) {
   return (
-    <>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       {children}
       <Toaster
         position="top-center"
@@ -22,6 +23,6 @@ export default function Providers({ children }) {
           error: { iconTheme: { primary: "#c8102e", secondary: "#fff" } },
         }}
       />
-    </>
+    </ThemeProvider>
   );
 }
